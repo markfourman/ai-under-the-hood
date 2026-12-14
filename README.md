@@ -14,7 +14,7 @@ buy vs. subscribe, the RAM shortage, MCP / A2A / n8n, and how to build your own 
 
 1. Sign in to GitHub and click **New repository**.
 2. Name it `ai-under-the-hood`. Choose **Public**. Click **Create repository**.
-3. Click **uploading an existing file**, drag in `index.html` (and this `README.md`), then click **Commit changes**.
+3. Click **uploading an existing file**, drag in `index.html`, `preview.png` (the LinkedIn link picture) and this `README.md`, then click **Commit changes**.
 4. Open the repository's **Settings**, then **Pages** (in the left sidebar).
 5. Under the publishing source, choose to deploy from a branch. Pick the **main** branch and the **/ (root)** folder, then **Save**.
 6. Wait up to 10 minutes. GitHub then shows **Visit site**. The address will look like
