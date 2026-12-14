@@ -41,17 +41,10 @@ Open `index.html` in any text editor. The numbers live near the top of each stat
 
 ## More of my learning apps
 
-Built the same way (plan first, then Claude, then GitHub Pages):
-
 | App | What it teaches |
 |---|---|
-| [Cargo Voyage](https://markfourman.github.io/cargo-voyage/) | How import and export logistics work, by sea and air |
-| [Supply Chain Workbook](https://markfourman.github.io/supply-chain-workbook) | Supply chain challenges in a business-dashboard style |
-| [Incoterms Explorer](https://markfourman.github.io/incoterms-explorer/) | How cost and risk move from EXW to DDP |
 | [Integrated vs. Modular Slider](https://markfourman.github.io/design-modularity-slider/) | Integrated vs. modular product design, in 3D |
-| [Insure It or Risk It?](https://markfourman.github.io/cargo-insurance-explorer/) | Marine cargo insurance choices |
+| [Cargo Voyage](https://markfourman.github.io/cargo-voyage/) | How import and export logistics work, by sea and air |
 | [Canada's Free Trade Map](https://markfourman.github.io/canada-fta-map/) | Which countries have a free trade agreement with Canada |
-| [LTL & LCL Freight Charges Explorer](https://markfourman.github.io/LTL-LCL-Freight-Charges-Explorer/) | Chargeable weight, density and the next weight break |
-| [ERPsim Co-pilot](https://github.com/markfourman/ERPSIM_Copilot) (code) | An AI advisor that reads live ERPsim game data |
 
 Made by Mark Fourmanovskis, Supply Chain Management, Seneca Polytechnic · [LinkedIn](https://www.linkedin.com/in/mark-fourmanovskis/)
