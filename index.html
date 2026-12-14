@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Under the Hood: a hands-on look at how AI works</title>
+<meta name="description" content="Ten small hands-on stations that show how AI answers, what a token is, why RAM matters, and why cloud AI is faster than a laptop. No sign-in, no AI calls, every number sourced.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F2F5FA; --card:#FFFFFF; --ink:#14213D; --muted:#4A5568; --line:#D5DDEB;
+  --cloud:#2457D6; --cloud-soft:#E3EBFD; --local:#C2410C; --local-soft:#FCE9DF;
+  --ok:#0F7B4F; --ok-soft:#DFF3EA; --warn:#8A5A00; --warn-soft:#FBF0D2;
+  --bad:#B42318; --bad-soft:#FDE4E1; --teal:#0F766E; --teal-soft:#D8F1EE; --gold:#9A6700; --gold-soft:#FBF0D2;
+  --focus:#2457D6;
+}
+[data-theme="dark"]{
+  --bg:#0D1526; --card:#15203A; --ink:#EAF0FB; --muted:#AAB8D2; --line:#2A3A5C;
+  --cloud:#7EA2FF; --cloud-soft:#1D2D57; --local:#FF9A62; --local-soft:#3A2418;
+  --ok:#58D6A0; --ok-soft:#12372A; --warn:#F2C45C; --warn-soft:#3A2F12;
+  --bad:#FF8A80; --bad-soft:#40201D; --teal:#4FD1C5; --teal-soft:#10353A; --gold:#E7B65A; --gold-soft:#3A2F12;
+  --focus:#9DB8FF;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 18px/1.55 Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-text-size-adjust:100%}
+h1,h2,h3{font-family:"Space Grotesk",Inter,system-ui,sans-serif;line-height:1.15;margin:0;letter-spacing:-0.01em}
+h1{font-size:clamp(2.4rem,6vw,4rem);font-weight:700}
+h2{font-size:clamp(1.7rem,3.6vw,2.3rem);font-weight:700}
+h3{font-size:1.2rem;font-weight:700}
+p{margin:0 0 .8em}
+a{color:var(--cloud)}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px;border-radius:6px}
+.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* top bar */
+.topbar{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.topbar-in{max-width:1100px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:8px 16px}
+.topbar nav{flex:1;display:flex;gap:4px;overflow-x:auto;scrollbar-width:thin}
+.topbar nav a{white-space:nowrap;text-decoration:none;color:var(--ink);padding:10px 12px;border-radius:8px;font-weight:500;font-size:15px;min-height:44px;display:flex;align-items:center;gap:6px}
+.topbar nav a b{display:inline-grid;place-items:center;min-width:22px;height:22px;border-radius:6px;background:var(--cloud-soft);color:var(--cloud);font-size:13px}
+.topbar nav a:hover{background:var(--cloud-soft)}
+#themeBtn{min-height:44px;min-width:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:600 15px Inter,system-ui,sans-serif;cursor:pointer;padding:0 14px}
+
+/* hero */
+.hero{max-width:1040px;margin:0 auto;padding:56px 20px 8px}
+.hero p.lead{font-size:1.25rem;max-width:34em;color:var(--muted);margin-top:16px}
+.legend{display:flex;flex-wrap:wrap;gap:10px 18px;margin-top:20px;font-size:16px}
+.legend span{display:inline-flex;align-items:center;gap:8px}
+.dot{width:14px;height:14px;border-radius:50%;display:inline-block}
+.dot.cloud{background:var(--cloud)} .dot.local{background:var(--local)}
+
+/* stations */
+.station{max-width:1040px;margin:0 auto;padding:64px 20px 8px}
+.st-head{display:flex;align-items:center;gap:14px;margin-bottom:10px}
+.st-no{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:var(--ink);color:var(--bg);font:700 1.2rem "Space Grotesk",Inter,sans-serif}
+.do{font-size:1.1rem;margin:6px 0 4px}
+.do strong{color:var(--cloud)}
+.learn{color:var(--muted);margin-bottom:18px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media (max-width:760px){.grid2{grid-template-columns:1fr}.panel{padding:16px}}
+.note{font-size:15px;color:var(--muted)}
+.tagline{display:inline-block;font-size:14px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--warn-soft);color:var(--warn);margin-bottom:10px}
+.s{font-size:12px;font-weight:600;padding:1px 6px;border-radius:6px;background:var(--cloud-soft);color:var(--cloud);text-decoration:none;white-space:nowrap;vertical-align:middle}
+.s:hover{text-decoration:underline}
+
+/* controls */
+.btn{min-height:48px;padding:0 20px;border-radius:10px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);font:600 17px Inter,system-ui,sans-serif;cursor:pointer}
+.btn:hover{filter:brightness(1.15)}
+.btn.alt{background:transparent;color:var(--ink)}
+.btn.cloud{background:var(--cloud);border-color:var(--cloud);color:#fff}
+[data-theme="dark"] .btn.cloud{color:#0D1526}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btnrow{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+label.field{display:block;font-weight:600;margin:12px 0 6px}
+input[type=range]{width:100%;height:36px;accent-color:var(--cloud)}
+input[type=text],input[type=number],select,textarea{width:100%;min-height:48px;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:400 17px Inter,system-ui,sans-serif}
+textarea{min-height:120px;resize:vertical;line-height:1.5}
+input[type=checkbox]{width:24px;height:24px;accent-color:var(--cloud);flex:none}
+.seg{display:inline-flex;border:2px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{min-height:44px;padding:0 16px;border:0;background:var(--card);color:var(--ink);font:500 16px Inter,system-ui,sans-serif;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+
+/* 1 dice */
+.bar{display:grid;grid-template-columns:120px 1fr 48px;align-items:center;gap:10px;margin:6px 0;font-size:16px}
+.track{height:20px;background:var(--cloud-soft);border-radius:6px;overflow:hidden}
+.track i{display:block;height:100%;background:var(--cloud);transition:width .25s}
+.bar b{text-align:right}
+.answers{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0;min-height:44px}
+.answers span{padding:6px 12px;border-radius:999px;background:var(--cloud-soft);color:var(--ink);font-weight:600}
+.answers.calc span{background:var(--ok-soft)}
+.bigsum{font:700 1.6rem "Space Grotesk",Inter,sans-serif}
+.sentence{font-size:1.2rem;margin:4px 0 10px}
+
+/* 2 tokens */
+.chunks{white-space:pre-wrap;line-height:2.3;font-size:1.15rem;min-height:70px;word-break:break-word}
+.chunks span{padding:3px 2px;border-radius:5px;border-bottom:3px solid transparent}
+.c0{background:#DCE7FF;color:#14213D}.c1{background:#FFE1CF;color:#14213D}.c2{background:#D6F2E6;color:#14213D}.c3{background:#FBEFC2;color:#14213D}.c4{background:#EBDDFB;color:#14213D}.c5{background:#FAD9E4;color:#14213D}
+.stats{display:flex;flex-wrap:wrap;gap:12px;margin-top:14px}
+.stat{flex:1 1 150px;padding:12px 14px;border-radius:12px;background:var(--bg);border:1px solid var(--line)}
+.stat b{display:block;font:700 1.7rem "Space Grotesk",Inter,sans-serif}
+.stat small{color:var(--muted)}
+
+/* 3 phases */
+.phases{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin:16px 0}
+@media (max-width:760px){.phases{grid-template-columns:1fr}}
+.phase{border-radius:12px;padding:14px;border:2px solid var(--line);background:var(--bg);transition:border-color .2s,background .2s}
+.phase.on{border-color:var(--cloud);background:var(--cloud-soft)}
+.phase.off{opacity:.45}
+.phase h3{margin-bottom:4px}
+.phase .count{font:700 1.8rem "Space Grotesk",Inter,sans-serif}
+.phase .meter{height:12px;border-radius:6px;background:var(--line);overflow:hidden;margin-top:8px}
+.phase .meter i{display:block;height:100%;width:0;background:var(--cloud)}
+.timeline{display:flex;height:34px;border-radius:8px;overflow:hidden;margin:10px 0;border:1px solid var(--line)}
+.timeline div{display:grid;place-items:center;font-size:14px;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden}
+.t-read{background:#5B6B8C}.t-think{background:var(--gold)}.t-write{background:var(--cloud)}
+[data-theme="dark"] .t-read,[data-theme="dark"] .t-think,[data-theme="dark"] .t-write{color:#0D1526}
+[data-theme="dark"] .t-read{background:#8FA0C4}
+
+/* 4 fit */
+.ramtrack{position:relative;height:38px;border:2px solid var(--ink);border-radius:8px;background:var(--bg);margin:6px 0 14px;overflow:hidden}
+.ramtrack i{position:absolute;left:0;top:0;bottom:0;background:var(--local-soft);width:100%}
+.ramtrack span{position:absolute;inset:0;display:grid;place-items:center;font-weight:700}
+.stops{display:flex;justify-content:space-between;font-size:14px;color:var(--muted);margin-top:-4px}
+.models{display:grid;gap:10px;margin-top:10px}
+.model{display:grid;grid-template-columns:minmax(150px,230px) 1fr 190px;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg)}
+@media (max-width:760px){.model{grid-template-columns:1fr}}
+.model .mbar{height:18px;border-radius:6px;background:var(--line);position:relative;overflow:hidden}
+.model .mbar i{position:absolute;left:0;top:0;bottom:0}
+.badge{display:inline-block;padding:4px 10px;border-radius:999px;font-weight:600;font-size:15px}
+.b-ok{background:var(--ok-soft);color:var(--ok)}.b-warn{background:var(--warn-soft);color:var(--warn)}.b-bad{background:var(--bad-soft);color:var(--bad)}.b-na{background:var(--line);color:var(--muted)}
+.model.cloudonly{border-style:dashed}
+
+/* 5 race */
+.lane{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:12px 0;background:var(--bg)}
+.lane-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 14px;align-items:baseline}
+.lane-head strong{font-size:1.05rem}
+.lane .rate{font-weight:600}
+.lane.local .rate,.lane.local strong{color:var(--local)}
+.lane.cloud .rate,.lane.cloud strong{color:var(--cloud)}
+.lane .prog{height:14px;border-radius:7px;background:var(--line);overflow:hidden;margin:8px 0}
+.lane .prog i{display:block;height:100%;width:0}
+.lane.local .prog i{background:var(--local)}.lane.cloud .prog i{background:var(--cloud)}
+.lane.gem .rate,.lane.gem strong{color:var(--teal)}.lane.gem .prog i{background:var(--teal)}
+.lane .out{height:6.2em;overflow:auto;font-size:15.5px;line-height:1.5;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;white-space:pre-wrap}
+.lane .done{font-weight:700}
+.result{margin-top:10px;padding:14px;border-radius:12px;background:var(--cloud-soft);font-weight:500}
+
+/* 6 cost */
+.costgrid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media (max-width:760px){.costgrid{grid-template-columns:1fr}}
+.hwbar{height:40px;border-radius:8px;background:var(--local);position:relative;margin:10px 0 4px}
+.hwbar i{position:absolute;left:0;top:-6px;bottom:-6px;min-width:4px;background:var(--cloud);border-radius:3px;outline:2px solid var(--card)}
+.bigno{font:700 clamp(2.4rem,7vw,3.6rem) "Space Grotesk",Inter,sans-serif;color:var(--local);line-height:1}
+.checkline{display:flex;align-items:center;gap:10px;min-height:44px;margin-top:8px;font-weight:500}
+.callout{margin-top:14px;padding:14px;border-radius:12px;background:var(--local-soft)}
+
+/* 7 ram */
+.wafer{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;max-width:360px;margin:8px 0}
+.wafer i{aspect-ratio:1;border-radius:4px;background:var(--local);transition:background .15s}
+.wafer i.h{background:var(--cloud)}
+.pressure{height:14px;border-radius:7px;background:linear-gradient(90deg,var(--ok),var(--gold),var(--bad));position:relative;margin:10px 0 4px}
+.pressure b{position:absolute;top:-6px;width:6px;height:26px;border-radius:3px;background:var(--ink);transform:translateX(-3px);transition:left .2s}
+.facts{margin:10px 0 0;padding-left:20px}
+.facts li{margin:6px 0}
+
+/* 8 agents */
+.flow{width:100%;height:auto;display:block}
+.flow text{font-family:Inter,system-ui,sans-serif;fill:var(--ink)}
+.flow .node{fill:var(--card);stroke:var(--line);stroke-width:2}
+.flow .link{stroke:var(--line);stroke-width:4;fill:none}
+.flow .link.on{stroke-width:6}
+.steps{display:grid;gap:10px;margin-top:12px}
+.stepc{border:2px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--bg);cursor:pointer;text-align:left;font:inherit;color:inherit;width:100%}
+.stepc.on{border-color:var(--cloud);background:var(--cloud-soft)}
+.stepc strong{display:block}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;color:#fff;font-weight:700;font-size:14px;margin-right:6px}
+.p-mcp{background:#2457D6}.p-a2a{background:#0F766E}.p-n8n{background:#9A6700}
+[data-theme="dark"] .p-mcp,[data-theme="dark"] .p-a2a,[data-theme="dark"] .p-n8n{color:#0D1526}
+[data-theme="dark"] .p-mcp{background:#7EA2FF}[data-theme="dark"] .p-a2a{background:#4FD1C5}[data-theme="dark"] .p-n8n{background:#E7B65A}
+
+/* 9 build */
+.check{display:flex;gap:12px;align-items:flex-start;padding:10px 4px;border-bottom:1px solid var(--line);min-height:56px}
+.check:last-child{border-bottom:0}
+.check label{cursor:pointer;flex:1}
+.check strong{display:block}
+.progress{height:12px;border-radius:6px;background:var(--line);overflow:hidden;margin:10px 0 6px}
+.progress i{display:block;height:100%;width:0;background:var(--ok);transition:width .2s}
+.feat{display:flex;gap:8px;margin:6px 0}
+.promptbox{white-space:pre-wrap;font:400 15.5px/1.5 Inter,system-ui,sans-serif;background:var(--bg);border:2px dashed var(--line);border-radius:10px;padding:14px;min-height:200px}
+
+/* 10 sources */
+.src-list{list-style:none;margin:0;padding:0}
+.src-list li{padding:10px 12px 10px 18px;border-left:4px solid var(--line);margin:8px 0;text-indent:-18px;padding-left:30px;word-break:break-word;font-size:16px}
+.src-list li.flash{animation:flash 1.6s}
+@keyframes flash{0%,60%{background:var(--cloud-soft);border-left-color:var(--cloud)}100%{background:transparent}}
+.src-list .arch{font-size:13px;margin-left:6px;white-space:nowrap}
+footer{max-width:1040px;margin:0 auto;padding:40px 20px 70px;color:var(--muted);font-size:15px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<div class="topbar"><div class="topbar-in">
+  <nav aria-label="Stations">
+    <a href="#s1"><b>1</b>Dice</a><a href="#s2"><b>2</b>Tokens</a><a href="#sbox"><b>3</b>Inside</a><a href="#s3"><b>4</b>Phases</a><a href="#s4"><b>5</b>Fit</a><a href="#s5"><b>6</b>Race</a><a href="#s6"><b>7</b>Cost</a><a href="#s7"><b>8</b>RAM</a><a href="#s8"><b>9</b>Agents</a><a href="#s9"><b>10</b>Build</a><a href="#sources"><b>11</b>Sources</a>
+  </nav>
+  <button id="themeBtn" type="button" aria-pressed="false" aria-label="Switch between light and dark mode">Dark</button>
+</div></div>
+
+<header class="hero">
+  <h1>AI Under the Hood</h1>
+  <p class="lead">Ten short, hands-on stations that show how AI answers questions, what it costs, and why the same AI runs faster in a data centre than on a laptop. Nothing to install. Nothing is sent anywhere.</p>
+  <div class="legend" aria-label="Colour key">
+    <span><i class="dot cloud"></i> Blue means cloud: data centres you rent time on</span>
+    <span><i class="dot local"></i> Orange means local: hardware you own</span>
+    <span>Tap <a class="s" href="#sources">source</a> next to any number to see where it came from</span>
+  </div>
+</header>
+
+<main>
+
+<!-- 1 -->
+<section class="station" id="s1" aria-labelledby="h1">
+  <div class="st-head"><span class="st-no">1</span><h2 id="h1">Same question, different answers</h2></div>
+  <p class="do"><strong>Try this:</strong> press “Ask again” five times on each side.</p>
+  <p class="learn">A calculator follows fixed rules, so it gives one answer. An AI picks each next word by odds, like weighted dice.</p>
+  <div class="grid2">
+    <div class="panel">
+      <span class="tagline">Toy model: the odds are made up for this demo</span>
+      <h3>AI-style: picks by odds</h3>
+      <p class="sentence">“A supply chain is like a … <strong id="d-last">?</strong>”</p>
+      <div id="bars1" aria-live="off"></div>
+      <label class="field" for="t1">Temperature: <span id="t1v">1.0</span> <span class="note">(low = steadier, high = more random)</span></label>
+      <input id="t1" type="range" min="0.1" max="2" step="0.1" value="1">
+      <div class="btnrow">
+        <button class="btn cloud" id="askBtn" type="button">Ask again</button>
+        <button class="btn alt" id="ask5Btn" type="button">Ask 5 times</button>
+        <button class="btn alt" id="resetDice" type="button">Clear</button>
+      </div>
+      <div class="answers" id="hist1" aria-live="polite"></div>
+      <p class="note" id="distinct1">Different answers so far: 0</p>
+    </div>
+    <div class="panel">
+      <h3>Calculator-style: follows rules</h3>
+      <p class="sentence">12 × 12 = <strong id="calc-last">?</strong></p>
+      <div class="btnrow"><button class="btn" id="calcBtn" type="button">Calculate again</button></div>
+      <div class="answers calc" id="hist2" aria-live="polite"></div>
+      <p class="note" id="distinct2">Different answers so far: 0</p>
+      <hr style="border:0;border-top:1px solid var(--line);margin:16px 0">
+      <p><strong>Why it matters:</strong> today’s AI answers by odds, so even very good models can still be wrong. Accuracy keeps climbing, but certainty is not on offer. Check anything important. AI also has blind spots: Claude reads only the text of Word and similar files, so pictures inside them are skipped, and it doesn’t always say so. <a class="s" href="#s-anthropic3" data-s="anthropic3">source</a></p>
+      <p class="note">A real model does the same thing with thousands of possible next chunks and far better odds.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 2 -->
+<section class="station" id="s2" aria-labelledby="h2">
+  <div class="st-head"><span class="st-no">2</span><h2 id="h2">Token chopper</h2></div>
+  <p class="do"><strong>Try this:</strong> type a sentence and watch it split into chunks.</p>
+  <p class="learn">AI doesn’t read letters or whole words. It reads small chunks called tokens, and it is billed and timed in tokens.</p>
+  <div class="panel">
+    <span class="tagline">Approximation: this is not a real tokenizer</span>
+    <label class="field" for="tokIn">Your text</label>
+    <textarea id="tokIn" rows="3">Where is my purchase order? It shipped on 2027-03-15 from Mississauga.</textarea>
+    <div class="btnrow">
+      <button class="btn alt" type="button" data-sample="Where is my purchase order? It shipped on 2027-03-15 from Mississauga.">Sentence</button>
+      <button class="btn alt" type="button" data-sample="Internationalization of transshipment documentation">Long words</button>
+      <button class="btn alt" type="button" data-sample="Order 4711 ships 12 pallets on 2027-03-15">Numbers</button>
+    </div>
+    <div class="chunks" id="chunks" aria-live="polite"></div>
+    <div class="stats">
+      <div class="stat"><b id="tokN">0</b><small>chunks (this toy splitter)</small></div>
+      <div class="stat"><b id="tokC">0</b><small>characters ÷ 4 <a class="s" href="#s-openai" data-s="openai">source</a></small></div>
+      <div class="stat"><b id="tokW">0</b><small>words × 4⁄3 <a class="s" href="#s-openai" data-s="openai">source</a></small></div>
+    </div>
+    <p class="note" style="margin-top:12px">Rule of thumb: one token is about 4 characters, or ¾ of an English word. So 100 tokens is about 75 words.</p>
+  </div>
+</section>
+
+<!-- black box -->
+<section class="station" id="sbox" aria-labelledby="hbox">
+  <div class="st-head"><span class="st-no">3</span><h2 id="hbox">Inside the black box</h2></div>
+  <p class="do"><strong>Try this:</strong> pick a question, press Generate, and watch the answer come out one token at a time.</p>
+  <p class="learn">The prompt’s tokens go in on the left. Signals pass through layers of blocks along learned connections. One token comes out, and then the whole thing runs again.</p>
+  <div class="panel">
+    <span class="tagline">Simplified illustration: a real model has dozens of layers and billions of connections</span>
+    <div class="btnrow" style="align-items:center">
+      <select id="bbPrompt" style="max-width:420px" aria-label="Question to ask">
+        <option value="0">Where is my order?</option>
+        <option value="1">Why is RAM so expensive?</option>
+        <option value="2">Summarize this shipment delay</option>
+      </select>
+      <div class="seg" id="bbSpeed" role="group" aria-label="Computer"><button type="button" data-t="13" aria-pressed="true">My laptop</button><button type="button" data-t="139" aria-pressed="false">Cloud (Sonnet)</button></div>
+      <button class="btn cloud" id="bbGo" type="button">Generate</button>
+    </div>
+    <div class="answers" id="bbIn" aria-label="Prompt tokens"></div>
+    <canvas id="bbCanvas" width="960" height="380" style="width:100%;height:auto;border-radius:12px;background:#14213D;display:block" role="img" aria-label="Animated network: signals travel from the prompt tokens through layers of nodes to produce each output token"></canvas>
+    <p style="margin-top:12px"><strong>Answer so far:</strong> <span id="bbOut" aria-live="polite"></span></p>
+    <p class="note" id="bbNote">Slowed down 20 times so you can see it. The laptop setting is about 11 times slower than the cloud setting, like the real speeds in the speed race.</p>
+  </div>
+</section>
+
+<!-- 3 -->
+<section class="station" id="s3" aria-labelledby="h3t">
+  <div class="st-head"><span class="st-no">4</span><h2 id="h3t">Read, think, write</h2></div>
+  <p class="do"><strong>Try this:</strong> press Run, then turn thinking off and run it again.</p>
+  <p class="learn">Every answer has three phases. Thinking is extra writing the AI does to itself first, so it adds time.</p>
+  <div class="panel">
+    <span class="tagline">Illustration: the example amounts are adjustable, not measured</span>
+    <div class="grid2">
+      <div>
+        <label class="field" for="pWords">Your question: <span id="pWordsV">150</span> words</label>
+        <input id="pWords" type="range" min="10" max="1500" step="10" value="150">
+        <label class="field" for="aWords">Answer: <span id="aWordsV">200</span> words</label>
+        <input id="aWords" type="range" min="50" max="800" step="10" value="200">
+      </div>
+      <div>
+        <label class="checkline" for="thinkOn"><input type="checkbox" id="thinkOn" checked> Thinking on</label>
+        <label class="field" for="thinkT">Thinking: <span id="thinkTV">1500</span> tokens (example)</label>
+        <input id="thinkT" type="range" min="200" max="6000" step="100" value="1500">
+        <label class="field" for="p3model">Speed of the AI</label>
+        <select id="p3model">
+          <option value="13">My laptop: Qwen 9B, 13 tokens/sec (measured)</option>
+          <option value="74.3">Same Qwen 9B hosted in the cloud, 74 tokens/sec</option>
+          <option value="93">Claude Opus 5.5, about 93 tokens/sec</option>
+          <option value="139" selected>Claude Sonnet 5.5, about 139 tokens/sec</option>
+        </select>
+        <span class="note">Speeds: <a class="s" href="#s-mark" data-s="mark">my test</a> <a class="s" href="#s-aa1" data-s="aa1">source</a> <a class="s" href="#s-aa3" data-s="aa3">source</a></span>
+      </div>
+    </div>
+    <div class="phases">
+      <div class="phase" id="ph-read"><h3>1. Read</h3><div class="count" id="c-read">0</div><small>tokens in. Read all at once, so usually the quickest part (simplified here).</small><div class="meter"><i id="m-read"></i></div></div>
+      <div class="phase" id="ph-think"><h3>2. Think</h3><div class="count" id="c-think">0</div><small>tokens the AI writes to itself</small><div class="meter"><i id="m-think"></i></div></div>
+      <div class="phase" id="ph-write"><h3>3. Write</h3><div class="count" id="c-write">0</div><small>tokens in your answer</small><div class="meter"><i id="m-write"></i></div></div>
+    </div>
+    <div class="timeline" id="timeline" aria-hidden="true"></div>
+    <p id="p3result" class="result" aria-live="polite">Press Run to see the time (read time is not counted).</p>
+    <div class="btnrow"><button class="btn cloud" id="p3run" type="button">Run</button></div>
+  </div>
+</section>
+
+<!-- 4 -->
+<section class="station" id="s4" aria-labelledby="h4">
+  <div class="st-head"><span class="st-no">5</span><h2 id="h4">Will it fit?</h2></div>
+  <p class="do"><strong>Try this:</strong> slide the memory (RAM) from 8 GB up to 512 GB.</p>
+  <p class="learn">A local AI must sit in memory while it runs. More parameters means a bigger file, and a bigger file needs more RAM.</p>
+  <div class="panel">
+    <label class="field" for="ramS">Computer memory: <strong id="ramV">32 GB</strong></label>
+    <input id="ramS" type="range" min="0" max="5" step="1" value="2" aria-describedby="ramHelp">
+    <div class="stops" aria-hidden="true"><span>8</span><span>16</span><span>32</span><span>64</span><span>128</span><span>512</span></div>
+    <div class="btnrow">
+      <button class="btn alt" type="button" id="ramLaptop">My laptop (32 GB)</button>
+      <button class="btn alt" type="button" id="ramMac">One Mac Studio (512 GB)</button>
+    </div>
+    <label class="checkline" for="agentOn"><input type="checkbox" id="agentOn"> Add an agent’s working notes for a long task (about 16 GB) <a class="s" href="#s-qiang" data-s="qiang">source</a></label>
+    <p id="ramHelp" class="note">Sizes are the approximate total memory a 4-bit version needs. <a class="s" href="#s-unsloth" data-s="unsloth">source</a> <a class="s" href="#s-llm" data-s="llm">source</a></p>
+    <div class="models" id="models"></div>
+    <p class="note" style="margin-top:12px">Green, amber and red follow a rule of thumb I chose to match what I saw on my 32 GB laptop (bigger models ran slowly or moved data to the slower SSD). It is not a measured law. The 16 GB of agent notes is for one 128,000-token task on a similar 8-billion-parameter model (Llama 3.1 8B); some newer designs need less, and the exact figure for Qwen is not published. The 35B model is the Qwen 3.5 size in the Unsloth table; I use it as a stand-in for Qwen 4’s 35B-A3B.</p>
+  </div>
+</section>
+
+<!-- 5 -->
+<section class="station" id="s5" aria-labelledby="h5">
+  <div class="st-head"><span class="st-no">6</span><h2 id="h5">Speed race</h2></div>
+  <p class="do"><strong>Try this:</strong> press Start and watch the same answer stream out at five different speeds.</p>
+  <p class="learn">The first two lanes run the same Qwen 9B model. Only the computer changes. The last three lanes are much larger cloud models. <span class="note">Quality is a separate question: <a class="s" href="#s-lds" data-s="lds">source</a></span></p>
+  <div class="panel">
+    <div class="btnrow" style="align-items:center">
+      <div><span class="note">Answer length</span><br>
+        <div class="seg" id="lenSeg" role="group" aria-label="Answer length"><button type="button" data-w="100" aria-pressed="false">Short</button><button type="button" data-w="180" aria-pressed="true">Medium</button><button type="button" data-w="0" aria-pressed="false">Long</button></div></div>
+      <div><span class="note">Playback</span><br>
+        <div class="seg" id="spdSeg" role="group" aria-label="Playback speed"><button type="button" data-m="1" aria-pressed="true">Real time</button><button type="button" data-m="4" aria-pressed="false">4× fast-forward</button></div></div>
+      <button class="btn cloud" id="raceGo" type="button" style="margin-left:auto">Start</button>
+    </div>
+    <div id="lanes"></div>
+    <div class="result" id="raceResult" aria-live="polite">Speeds are the answer-writing rate only. They don’t include waiting time or thinking time before the first word. “Fast-forward” speeds up the animation, not the labels.</div>
+  </div>
+</section>
+
+<!-- 6 -->
+<section class="station" id="s6" aria-labelledby="h6">
+  <div class="st-head"><span class="st-no">7</span><h2 id="h6">Buy or subscribe?</h2></div>
+  <p class="do"><strong>Try this:</strong> choose the hardware and the plan, and change any number you want to check.</p>
+  <p class="learn">How many years of a subscription would the price of the top local setup buy?</p>
+  <div class="panel">
+    <div class="costgrid">
+      <div>
+        <h3 style="color:var(--local)">Buy: Mac Studio, 512 GB</h3>
+        <label class="field">How many?</label>
+        <div class="seg" id="macSeg" role="group" aria-label="Number of Mac Studios"><button type="button" data-n="1" aria-pressed="false">1 Mac</button><button type="button" data-n="4" aria-pressed="true">4 Macs (a cluster)</button></div>
+        <label class="field" for="macPrice">Price of one, in CA$ <a class="s" href="#s-mobile" data-s="mobile">source</a></label>
+        <input id="macPrice" type="number" min="0" step="100" value="32999" inputmode="numeric">
+        <label class="checkline" for="hst"><input type="checkbox" id="hst"> Add 13% Ontario HST</label>
+      </div>
+      <div>
+        <h3 style="color:var(--cloud)">Subscribe: Claude plan</h3>
+        <label class="field" for="plan">Plan <a class="s" href="#s-anthropic" data-s="anthropic">source</a></label>
+        <select id="plan"><option value="20">Pro: US$20 a month</option><option value="100">Max 5×: US$100 a month</option><option value="200">Max 20×: US$200 a month</option></select>
+        <label class="field" for="fx">CA$ per US$ (assumed) <a class="s" href="#s-kingy" data-s="kingy">source</a></label>
+        <input id="fx" type="number" min="0.5" max="3" step="0.01" value="1.40" inputmode="decimal">
+        <p class="note" style="margin-top:8px">Pro at 1.40 is about CA$28 a month.</p>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:18px">
+      <p style="margin:0">The hardware costs <strong id="hwTotal">CA$131,996</strong>. The plan costs <strong id="subYear">CA$336</strong> a year. That is about</p>
+      <div class="bigno" id="yearsEq">393 years</div>
+      <p style="margin:0">of subscription.</p>
+      <div class="hwbar" aria-hidden="true"><i id="subSliver"></i></div>
+      <p class="note" style="margin:0"><span style="color:var(--local)">Orange</span>: the hardware price. <span style="color:var(--cloud)">Blue sliver</span>: one year of the subscription.</p>
+    </div>
+    <p style="margin-top:14px"><strong>And it is slower.</strong> In one informal video test, building the same app took a four-Mac cluster about 4 hours, versus about 15 minutes on a cloud service. That is 16 times longer (4 hours ÷ 15 minutes). <a class="s" href="#s-mind" data-s="mind">source</a> It is one test, and I could not find the video’s title, so treat it as a rough guide.</p>
+    <p class="note">Not included: electricity, price changes, resale value, other uses of the Macs, or privacy needs (the main reason to run AI locally). Subscription prices can change, so today’s bargain is not guaranteed. Anthropic’s stock has traded on the Nasdaq since November 2026 <a class="s" href="#s-alj" data-s="alj">source</a>. My opinion: I would pay for the subscription but would not buy the stock. This is not financial advice.</p>
+  </div>
+</section>
+
+<!-- 7 -->
+<section class="station" id="s7" aria-labelledby="h7">
+  <div class="st-head"><span class="st-no">8</span><h2 id="h7">Why RAM got expensive</h2></div>
+  <p class="do"><strong>Try this:</strong> drag the slider toward AI memory (HBM) and watch what is left for consumer RAM.</p>
+  <p class="learn">The same factories make both kinds of memory. HBM, used in AI data-centre chips, takes about three times the factory space per gigabyte. <a class="s" href="#s-tom" data-s="tom">source</a> <a class="s" href="#s-ee" data-s="ee">source</a></p>
+  <div class="panel">
+    <span class="tagline">Illustration of the idea, not a market model</span>
+    <div class="grid2">
+      <div>
+        <label class="field" for="hbm">Share of factory space making HBM: <strong id="hbmV">0%</strong></label>
+        <input id="hbm" type="range" min="0" max="80" step="5" value="0">
+        <div class="wafer" id="wafer" role="img" aria-label="Grid of 100 squares showing how much factory space goes to HBM (blue) and desktop and laptop RAM (orange)"></div>
+        <p class="note"><i class="dot cloud"></i> HBM for AI &nbsp; <i class="dot local"></i> RAM for computers. One batch is 100 squares: 1 square = 1 GB of normal RAM, 3 squares = 1 GB of HBM.</p>
+      </div>
+      <div>
+        <div class="stats" style="margin-top:0">
+          <div class="stat"><b id="ddrGB" style="color:var(--local)">100</b><small>GB of computer RAM made</small></div>
+          <div class="stat"><b id="hbmGB" style="color:var(--cloud)">0</b><small>GB of HBM made</small></div>
+        </div>
+        <p style="margin-top:14px"><strong>Price pressure</strong> (the same demand chasing less supply)</p>
+        <div class="pressure"><b id="pmark" style="left:0%"></b></div>
+        <div class="stops"><span>Calm</span><span>Squeezed</span></div>
+        <ul class="facts">
+          <li>Enthusiast RAM prices have swung two to four times. <a class="s" href="#s-tom" data-s="tom">source</a></li>
+          <li>As of January 2026, DDR4 and DDR5 kit prices were up more than 200% over six months. <a class="s" href="#s-hpc" data-s="hpc">source</a></li>
+          <li>The shortage is expected to last through 2027. <a class="s" href="#s-wcc" data-s="wcc">source</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 8 -->
+<section class="station" id="s8" aria-labelledby="h8">
+  <div class="st-head"><span class="st-no">9</span><h2 id="h8">Who talks to whom?</h2></div>
+  <p class="do"><strong>Try this:</strong> press “Next step” to follow one stuck order through three connections.</p>
+  <p class="learn">MCP, A2A and n8n sound alike, but each does a different job. This made-up example uses no real company data.</p>
+  <div class="panel">
+    <svg class="flow" viewBox="0 0 760 190" role="img" aria-label="An AI assistant in the middle connected to an order system by MCP, to a shipping agent by A2A, and to a planner’s inbox by an n8n workflow">
+      <line id="L1" class="link" x1="330" y1="135" x2="160" y2="135"/>
+      <line id="L2" class="link" x1="380" y1="95" x2="380" y2="45"/>
+      <line id="L3" class="link" x1="430" y1="135" x2="600" y2="135"/>
+      <rect class="node" x="40" y="95" width="150" height="80" rx="14"/><text x="115" y="130" text-anchor="middle" font-size="17" font-weight="600">Order system</text><text x="115" y="152" text-anchor="middle" font-size="14">(data and tools)</text>
+      <rect class="node" x="305" y="95" width="150" height="80" rx="14" style="stroke:var(--ink)"/><text x="380" y="130" text-anchor="middle" font-size="17" font-weight="700">AI assistant</text><text x="380" y="152" text-anchor="middle" font-size="14">(your helper)</text>
+      <rect class="node" x="570" y="95" width="150" height="80" rx="14"/><text x="645" y="130" text-anchor="middle" font-size="17" font-weight="600">Planner’s inbox</text><text x="645" y="152" text-anchor="middle" font-size="14">(a person)</text>
+      <rect class="node" x="285" y="0" width="190" height="45" rx="14"/><text x="380" y="29" text-anchor="middle" font-size="16" font-weight="600">Shipping agent (AI)</text>
+      <text x="245" y="122" text-anchor="middle" font-size="15" font-weight="700" id="T1">MCP</text>
+      <text x="408" y="76" font-size="15" font-weight="700" id="T2">A2A</text>
+      <text x="515" y="122" text-anchor="middle" font-size="15" font-weight="700" id="T3">n8n</text>
+    </svg>
+    <div class="steps" id="steps"></div>
+    <div class="btnrow"><button class="btn cloud" id="stepNext" type="button">Next step</button><button class="btn alt" id="stepReset" type="button">Start over</button></div>
+    <p class="note">MCP was introduced by Anthropic in 2024. A2A was introduced by Google in 2025, and both now sit under the Agentic AI Foundation. <a class="s" href="#s-ibm" data-s="ibm">source</a> <a class="s" href="#s-axios" data-s="axios">source</a> SAP’s Joule Studio lets customers build agents that use both. <a class="s" href="#s-sap" data-s="sap">source</a> n8n is an open-source visual workflow tool. <a class="s" href="#s-n8n" data-s="n8n">source</a></p>
+    <p class="note">Agents use many steps, and each step reads and writes tokens, so agents use far more compute than a single answer. They also keep a growing pile of working notes (the KV cache) in memory, and the chip re-reads all of it for every new word, so agents need much more memory too. <a class="s" href="#s-jadhav" data-s="jadhav">source</a> Try the agent box in station 5. I have not built an agent myself yet.</p>
+  </div>
+</section>
+
+<!-- 9 -->
+<section class="station" id="s9" aria-labelledby="h9">
+  <div class="st-head"><span class="st-no">10</span><h2 id="h9">Build your own app</h2></div>
+  <p class="do"><strong>Try this:</strong> fill in the plan, copy the request, and paste it to Claude (or any AI chat).</p>
+  <p class="learn">You don’t need to know how to program. You do need a clear plan, and planning is the real skill.</p>
+  <div class="grid2">
+    <div class="panel">
+      <h3>Step 1: write a mini-plan</h3>
+      <label class="field" for="appName">App name</label>
+      <input id="appName" type="text" value="Pallet Packer">
+      <label class="field" for="appWho">Who is it for?</label>
+      <input id="appWho" type="text" value="new warehouse staff">
+      <label class="field" for="appWhat">What does it do?</label>
+      <input id="appWhat" type="text" value="teaches how many boxes fit on a pallet">
+      <label class="field">Features (3 to 5)</label>
+      <div id="feats"></div>
+      <div class="btnrow"><button class="btn alt" id="addFeat" type="button">Add a feature</button></div>
+    </div>
+    <div class="panel">
+      <h3>Step 2: copy this request</h3>
+      <div class="promptbox" id="promptOut" aria-live="polite"></div>
+      <div class="btnrow"><button class="btn cloud" id="copyBtn" type="button">Copy request</button><span id="copyMsg" class="note" role="status"></span></div>
+    </div>
+  </div>
+  <div class="panel" style="margin-top:18px">
+    <h3>The six steps</h3>
+    <div class="progress" aria-hidden="true"><i id="prog"></i></div>
+    <p class="note" id="progTxt">0 of 6 done</p>
+    <div id="checks"></div>
+    <p class="note"><strong>Tip:</strong> use the Claude app directly. Claude models inside Copilot are the same engine, but you don’t get Claude’s projects, memory, skills or connectors there. <a class="s" href="#s-lamanna" data-s="lamanna">source</a> <a class="s" href="#s-anthropic2" data-s="anthropic2">source</a></p>
+    <p class="note">GitHub says a new site can take up to 10 minutes to appear after you publish. <a class="s" href="#s-gh" data-s="gh">source</a> I built my own class apps this way.</p>
+  </div>
+</section>
+
+<!-- 10 -->
+<section class="station" id="sources" aria-labelledby="h10">
+  <div class="st-head"><span class="st-no">11</span><h2 id="h10">Sources</h2></div>
+  <p class="learn">Every figure on this page comes from one of these, or from my own test. Formatted in APA style. Retrieved December 14, 2026. Web pages move, so each entry has an “archive” link that looks for a saved copy.</p>
+  <div class="panel" style="margin-bottom:16px;background:var(--local-soft);border-color:var(--local-soft)"><p style="margin:0"><strong>Why the archive links matter.</strong> AI can show its sources, but a link isn’t proof. Sources are often thinner than the answer claims, and the AI fills the gaps: in a 2025 test of eight AI search tools, over 60% of answers about news sources were wrong. <a class="s" href="#s-cjr" data-s="cjr">source</a> Sources also vanish (AI has cited job postings for me that came down soon after), and 38% of webpages from 2013 were gone a decade later. <a class="s" href="#s-pew" data-s="pew">source</a> To trust AI long-term, save a copy and a retrieval date when the answer is made.</p></div>
+  <div class="panel"><ul class="src-list" id="srcList"></ul>
+  <p class="note" style="margin-top:14px">Not sourced: the odds in station 1, the example amounts in station 4, the squares in station 8, and the made-up order in station 9 are illustrations. Gemini and Claude model sizes are not published, so they are not shown in station 5.</p></div>
+</section>
+
+</main>
+
+<footer>
+  <p>Built by Mark Fourmanovskis with help from Claude, December 2026. For learning only. Not financial advice. Nothing you type here leaves your device.</p>
+</footer>
+
+<noscript><p style="max-width:700px;margin:20px auto;padding:0 20px">This page needs JavaScript to run its hands-on stations.</p></noscript>
+
+<script>
+(function(){
+'use strict';
+var $=function(s,r){return (r||document).querySelector(s)};
+var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+function fmt(n,d){return Number(n).toLocaleString('en-CA',{maximumFractionDigits:d||0,minimumFractionDigits:d||0})}
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+
+/* ---------- theme ---------- */
+var root=document.documentElement, themeBtn=$('#themeBtn');
+function setTheme(t){root.setAttribute('data-theme',t);themeBtn.textContent=t==='dark'?'Light':'Dark';themeBtn.setAttribute('aria-pressed',t==='dark')}
+setTheme(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
+themeBtn.addEventListener('click',function(){setTheme(root.getAttribute('data-theme')==='dark'?'light':'dark')});
+
+/* ---------- source chips ---------- */
+document.addEventListener('click',function(e){
+  var a=e.target.closest('a.s'); if(!a) return;
+  var id=a.getAttribute('data-s'); var t=id?document.getElementById('s-'+id):document.getElementById('sources');
+  if(t){e.preventDefault();t.scrollIntoView({behavior:'smooth',block:'center'});t.classList.remove('flash');void t.offsetWidth;t.classList.add('flash')}
+});
+
+/* ---------- 1 dice ---------- */
+(function(){
+  var words=[['river',30],['relay race',25],['chain',20],['orchestra',15],['recipe',10]];
+  var T=$('#t1'), seen={}, seen2={};
+  function probs(t){var w=words.map(function(x){return Math.pow(x[1]/100,1/t)});var s=w.reduce(function(a,b){return a+b},0);return w.map(function(x){return x/s})}
+  function draw(){
+    var t=+T.value,p=probs(t);$('#t1v').textContent=t.toFixed(1);
+    $('#bars1').innerHTML=words.map(function(w,i){return '<div class="bar"><span>'+w[0]+'</span><div class="track"><i style="width:'+(p[i]*100).toFixed(1)+'%"></i></div><b>'+Math.round(p[i]*100)+'%</b></div>'}).join('');
+  }
+  function ask(){
+    var p=probs(+T.value),r=Math.random(),acc=0,i=0;
+    for(;i<p.length;i++){acc+=p[i];if(r<=acc)break}
+    if(i>=p.length)i=p.length-1;
+    var w=words[i][0];seen[w]=1;
+    $('#d-last').textContent=w;
+    var s=document.createElement('span');s.textContent=w;$('#hist1').appendChild(s);
+    $('#distinct1').textContent='Different answers so far: '+Object.keys(seen).length;
+  }
+  $('#askBtn').addEventListener('click',ask);
+  $('#ask5Btn').addEventListener('click',function(){for(var k=0;k<5;k++)ask()});
+  $('#resetDice').addEventListener('click',function(){seen={};$('#hist1').innerHTML='';$('#d-last').textContent='?';$('#distinct1').textContent='Different answers so far: 0'});
+  T.addEventListener('input',draw);draw();
+  $('#calcBtn').addEventListener('click',function(){
+    var v=12*12;seen2[v]=1;$('#calc-last').textContent=v;
+    var s=document.createElement('span');s.textContent=v;$('#hist2').appendChild(s);
+    $('#distinct2').textContent='Different answers so far: '+Object.keys(seen2).length;
+  });
+})();
+
+/* ---------- 2 tokens ---------- */
+(function(){
+  var inp=$('#tokIn');
+  function chop(text){
+    var out=[],re=/\s?[A-Za-zÀ-ɏ]+|\s?\d+|\s?[^\sA-Za-z\dÀ-ɏ]|\s+/g,m;
+    while((m=re.exec(text))){
+      var s=m[0],lead='',w=s;
+      if(/^\s/.test(s)&&s.trim().length){lead=s.charAt(0);w=s.slice(1)}
+      if(/^[A-Za-zÀ-ɏ]+$/.test(w)&&w.length>6){
+        var n=Math.ceil(w.length/4.5),size=Math.ceil(w.length/n);
+        for(var i=0;i<w.length;i+=size){out.push((i===0?lead:'')+w.slice(i,i+size))}
+      }else if(/^\d+$/.test(w)&&w.length>3){
+        for(var j=0;j<w.length;j+=3){out.push((j===0?lead:'')+w.slice(j,j+3))}
+      }else out.push(s);
+    }
+    return out;
+  }
+  function draw(){
+    var t=inp.value,c=chop(t);
+    $('#chunks').innerHTML=c.map(function(x,i){return '<span class="c'+(i%6)+'">'+esc(x)+'</span>'}).join('');
+    var words=(t.trim().match(/\S+/g)||[]).length;
+    $('#tokN').textContent=fmt(c.length);
+    $('#tokC').textContent=fmt(Math.round(t.length/4));
+    $('#tokW').textContent=fmt(Math.round(words*4/3));
+  }
+  inp.addEventListener('input',draw);
+  $$('[data-sample]').forEach(function(b){b.addEventListener('click',function(){inp.value=b.getAttribute('data-sample');draw()})});
+  draw();
+})();
+
+
+/* ---------- black box ---------- */
+(function(){
+  var P=[
+    {q:['Where',' is',' my',' order','?'],a:['It',' shipped',' Tuesday',' and',' arrives',' Friday','.']},
+    {q:['Why',' is',' RAM',' so',' expensive','?'],a:['AI',' chips',' need',' HBM',',',' so',' less',' DDR5',' gets',' made','.']},
+    {q:['Summ','arize',' this',' shipment',' delay'],a:['The',' truck',' waited',' for',' a',' missing',' postal',' code','.']}
+  ];
+  var cv=$('#bbCanvas'),cx=cv.getContext('2d'),W=cv.width,H=cv.height,cols=[5,7,7,7,5],xs=[70,280,480,680,890];
+  var nodes=cols.map(function(n,c){var a=[];for(var i=0;i<n;i++)a.push([xs[c],30+(H-60)*(i+0.5)/n]);return a});
+  var tps=13,running=false,reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function base(lit,prog){
+    cx.clearRect(0,0,W,H);cx.lineWidth=1.2;cx.strokeStyle='rgba(143,170,242,0.18)';
+    for(var c=0;c<cols.length-1;c++)nodes[c].forEach(function(a){nodes[c+1].forEach(function(b){cx.beginPath();cx.moveTo(a[0],a[1]);cx.lineTo(b[0],b[1]);cx.stroke()})});
+    if(lit){cx.lineWidth=4;cx.strokeStyle='#8FAAF2';cx.shadowColor='#8FAAF2';cx.shadowBlur=12;
+      lit.forEach(function(path){var segs=path.length-1,upto=prog*segs;cx.beginPath();cx.moveTo(path[0][0],path[0][1]);
+        for(var k=1;k<path.length;k++){var f=Math.min(1,upto-(k-1));if(f<=0)break;var a=path[k-1],b=path[k];cx.lineTo(a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f)}cx.stroke()});cx.shadowBlur=0}
+    nodes.forEach(function(col,c){col.forEach(function(p){cx.beginPath();cx.arc(p[0],p[1],c==0||c==cols.length-1?14:11,0,6.3);
+      cx.fillStyle=c==0?'#8FAAF2':(c==cols.length-1?'#B6F0C8':'#2457D6');cx.fill()})});
+  }
+  function chips(el,arr,cls){el.innerHTML=arr.map(function(t){return '<span'+(cls?' style="background:#B6F0C8"':'')+'>'+esc(t.trim()||t)+'</span>'}).join('')}
+  function randPaths(k){var out=[];for(var j=0;j<k;j++){out.push(nodes.map(function(col){return col[Math.floor(Math.random()*col.length)]}))}return out}
+  function go(){
+    if(running)return;running=true;$('#bbGo').disabled=true;
+    var p=P[+$('#bbPrompt').value];chips($('#bbIn'),p.q);var out='';$('#bbOut').textContent='';
+    if(reduce){$('#bbOut').textContent=p.a.join('');running=false;$('#bbGo').disabled=false;base();return}
+    var per=1000/tps*20,i=0;
+    (function step(){
+      if(i>=p.a.length){base();running=false;$('#bbGo').disabled=false;return}
+      var paths=randPaths(3),t0=performance.now();
+      (function frame(now){var f=Math.min(1,(now-t0)/per);base(paths,f);
+        if(f<1)requestAnimationFrame(frame);else{out+=p.a[i++];$('#bbOut').textContent=out;setTimeout(step,60)}})(t0);
+    })();
+  }
+  $$('#bbSpeed button').forEach(function(b){b.addEventListener('click',function(){tps=+b.getAttribute('data-t');$$('#bbSpeed button').forEach(function(x){x.setAttribute('aria-pressed',x===b)})})});
+  $('#bbGo').addEventListener('click',go);
+  $('#bbPrompt').addEventListener('change',function(){chips($('#bbIn'),P[+this.value].q);$('#bbOut').textContent=''});
+  chips($('#bbIn'),P[0].q);base();
+})();
+
+/* ---------- 3 phases ---------- */
+(function(){
+  var pW=$('#pWords'),aW=$('#aWords'),tT=$('#thinkT'),tOn=$('#thinkOn'),mod=$('#p3model');
+  var busy=false;
+  function vals(){
+    var think=tOn.checked?+tT.value:0;
+    return {read:Math.round(+pW.value*4/3),think:think,write:Math.round(+aW.value*4/3),tps:+mod.value};
+  }
+  function labels(){$('#pWordsV').textContent=pW.value;$('#aWordsV').textContent=aW.value;$('#thinkTV').textContent=tT.value;tT.disabled=!tOn.checked;$('#ph-think').classList.toggle('off',!tOn.checked)}
+  function timeline(v){
+    var tt=(v.think+v.write)/v.tps,rd=Math.max(tt*0.03,0.15),total=rd+tt;
+    var parts=[['t-read','Read',rd],['t-think','Think',v.think/v.tps],['t-write','Write',v.write/v.tps]].filter(function(p){return p[2]>0});
+    $('#timeline').innerHTML=parts.map(function(p){return '<div class="'+p[0]+'" style="width:'+(p[2]/total*100).toFixed(1)+'%">'+(p[2]/total>0.14?p[1]:'')+'</div>'}).join('');
+  }
+  function reset(){['read','think','write'].forEach(function(k){$('#c-'+k).textContent='0';$('#m-'+k).style.width='0'});$$('.phase').forEach(function(p){p.classList.remove('on')})}
+  function run(){
+    if(busy)return;var v=vals();labels();busy=true;$('#p3run').disabled=true;reset();timeline(v);
+    var secs=(v.think+v.write)/v.tps;
+    var total=Math.min(7000,Math.max(2500,secs*350));
+    var seq=[['read',v.read,600]];
+    if(v.think>0)seq.push(['think',v.think,total*v.think/(v.think+v.write)]);
+    seq.push(['write',v.write,total*v.write/(v.think+v.write)]);
+    var idx=0;
+    function next(){
+      if(idx>=seq.length){
+        $$('.phase').forEach(function(p){p.classList.remove('on')});
+        $('#p3result').innerHTML='At '+fmt(v.tps,v.tps%1?1:0)+' tokens a second, '+(v.think>0?'thinking takes <strong>'+fmt(v.think/v.tps,1)+' s</strong> and ':'')+'writing takes <strong>'+fmt(v.write/v.tps,1)+' s</strong>. Total: <strong>'+fmt(secs,1)+' seconds</strong> (reading not counted). '+(v.think>0?'Turn thinking off to see the difference.':'Turn thinking on to see what it adds.');
+        busy=false;$('#p3run').disabled=false;return;
+      }
+      var s=seq[idx++],k=s[0],n=s[1],ms=s[2];
+      $$('.phase').forEach(function(p){p.classList.remove('on')});$('#ph-'+k).classList.add('on');
+      var t0=performance.now();
+      (function tick(now){
+        var f=Math.min(1,(now-t0)/ms);
+        $('#c-'+k).textContent=fmt(Math.round(n*f));$('#m-'+k).style.width=(f*100)+'%';
+        if(f<1)requestAnimationFrame(tick);else next();
+      })(t0);
+    }
+    $('#p3result').textContent='Running…';next();
+  }
+  [pW,aW,tT,tOn,mod].forEach(function(e){e.addEventListener('input',function(){labels();if(!busy)timeline(vals())});e.addEventListener('change',function(){labels();if(!busy)timeline(vals())})});
+  $('#p3run').addEventListener('click',run);
+  labels();timeline(vals());
+})();
+
+/* ---------- 4 fit ---------- */
+(function(){
+  var steps=[8,16,32,64,128,512];
+  var models=[
+    {n:'Qwen 3.5 9B',sub:'what I run',gb:6.5},
+    {n:'Qwen 3.5 27B',sub:'',gb:17},
+    {n:'Qwen 35B-A3B',sub:'mixture of experts',gb:22},
+    {n:'Qwen 3.5 122B',sub:'',gb:70}
+  ];
+  var S=$('#ramS');
+  function status(gb,ram){
+    var r=gb/ram;
+    if(r<=0.45)return ['b-ok','Fits comfortably','var(--ok)'];
+    if(r<=0.9)return ['b-warn','Tight: slow or unstable','var(--warn)'];
+    return ['b-bad','Won’t fit','var(--bad)'];
+  }
+  function draw(){
+    var ram=steps[+S.value];$('#ramV').textContent=ram+' GB';
+    var h=models.map(function(m){
+      var s=status(m.gb,ram),pct=Math.min(100,m.gb/ram*100);
+      return '<div class="model"><div><strong>'+m.n+'</strong><br><span class="note">about '+m.gb+' GB'+(m.sub?' · '+m.sub:'')+'</span></div>'+
+        '<div class="mbar" aria-hidden="true"><i style="width:'+pct+'%;background:'+s[2]+'"></i></div>'+
+        '<div><span class="badge '+s[0]+'">'+s[1]+'</span></div></div>';
+    }).join('');
+    h+='<div class="model cloudonly"><div><strong>Claude, Gemini</strong><br><span class="note">size not published</span></div><div class="note">Not available to download, so they can’t run on your computer at all.</div><div><span class="badge b-na">Cloud only</span></div></div>';
+    if($('#agentOn').checked){var g=6.5+16,s2=status(g,ram),p2=Math.min(100,g/ram*100);
+      h='<div class="model" style="border-color:var(--cloud)"><div><strong>Qwen 3.5 9B as an agent</strong><br><span class="note">6.5 GB model + about 16 GB of notes</span></div><div class="mbar" aria-hidden="true"><i style="width:'+p2+'%;background:'+s2[2]+'"></i></div><div><span class="badge '+s2[0]+'">'+s2[1]+'</span></div></div>'+h;}
+    $('#models').innerHTML=h;
+  }
+  S.addEventListener('input',draw);$('#agentOn').addEventListener('change',draw);
+  $('#ramLaptop').addEventListener('click',function(){S.value=2;draw()});
+  $('#ramMac').addEventListener('click',function(){S.value=5;draw()});
+  draw();
+})();
+
+/* ---------- 5 race ---------- */
+(function(){
+  var text="Here is what happened with the order. A customer in Ontario placed an order for forty pallets on Monday morning. The warehouse system accepted it, but the next day the order showed an error and stopped moving. When the planner looked closer, she found that the delivery address was missing a postal code, so the system could not choose a carrier. She fixed the address and asked the shipping team whether the truck could still leave that afternoon. The answer was yes, as long as the pallets were wrapped and labelled by three o'clock. The warehouse team rushed to finish, the truck left on time, and the customer received the goods one day later than first promised. Afterwards the team added a simple check to the order form so that an address without a postal code can no longer be saved. They also wrote a short note explaining what went wrong, so the next person who sees the same error knows exactly where to look. The whole problem took less than an hour to solve, but it showed how a tiny missing detail can slow down a long chain of work. Small checks early in the process are far cheaper than rushed fixes later.";
+  var all=text.split(/\s+/);
+  var lanes=[
+    {id:'lap',cls:'local',name:'My laptop: Qwen 9B',tps:13,rate:'13 tokens/sec (measured)',tag:'Text only',src:'mark'},
+    {id:'qh',cls:'cloud',name:'Same Qwen 9B, hosted in the cloud',tps:74.3,rate:'about 74 tokens/sec',tag:'',src:'aa3'},
+    {id:'op',cls:'cloud',name:'Claude Opus 5.5',tps:93,rate:'about 93 tokens/sec (up to 115)',tag:'Text, images, files',src:'aa1'},
+    {id:'so',cls:'cloud',name:'Claude Sonnet 5.5',tps:139,rate:'about 139 tokens/sec',tag:'Text, images, files',src:'aa1'},
+    {id:'ge',cls:'cloud gem',name:'Gemini 4 Hydrogen',tps:180,rate:'about 170–190 tokens/sec (180 shown)',tag:'Text, images, video, speech',src:'aa4'}
+  ];
+  var nWords=180,mult=1,raf=0,runId=0;
+  function words(){return nWords===0?all.length:Math.min(nWords,all.length)}
+  function build(){
+    var n=words(),tok=Math.round(n*4/3);
+    $('#lanes').innerHTML=lanes.map(function(l){
+      return '<div class="lane '+l.cls+'" id="ln-'+l.id+'"><div class="lane-head"><strong>'+l.name+'</strong><span class="rate">'+l.rate+' <a class="s" href="#s-'+l.src+'" data-s="'+l.src+'">source</a></span></div>'+
+        '<div class="note">'+(l.tag?l.tag+' · ':'')+'will take about '+fmt(tok/l.tps,1)+' s for '+fmt(tok)+' tokens</div>'+
+        '<div class="prog"><i id="pg-'+l.id+'"></i></div><div class="out" id="out-'+l.id+'" aria-label="Answer from '+l.name+'"></div><div class="done" id="dn-'+l.id+'"></div></div>';
+    }).join('');
+  }
+  function stop(){cancelAnimationFrame(raf);runId++}
+  function start(){
+    stop();build();var my=runId,n=words(),tok=Math.round(n*4/3),t0=performance.now(),fin={};
+    $('#raceGo').textContent='Restart';
+    $('#raceResult').textContent='Racing…';
+    (function tick(now){
+      if(my!==runId)return;
+      var el=(now-t0)/1000*mult,doneAll=true;
+      lanes.forEach(function(l){
+        var t=Math.min(tok,l.tps*el),w=Math.min(n,Math.floor(t*0.75));
+        $('#pg-'+l.id).style.width=(t/tok*100)+'%';
+        var o=$('#out-'+l.id);o.textContent=all.slice(0,w).join(' ');o.scrollTop=o.scrollHeight;
+        if(t>=tok){if(!fin[l.id]){fin[l.id]=1;$('#dn-'+l.id).textContent='Done in '+fmt(tok/l.tps,1)+' s'}}else doneAll=false;
+      });
+      if(!doneAll)raf=requestAnimationFrame(tick);
+      else{
+        var r=lanes[3].tps/lanes[0].tps,r2=lanes[1].tps/lanes[0].tps,r3=lanes[4].tps/lanes[0].tps;
+        $('#raceResult').innerHTML='Same Qwen 9B model: the cloud copy wrote about <strong>'+fmt(r2,1)+'×</strong> faster than my laptop. Claude Sonnet 5.5 wrote about <strong>'+fmt(r,1)+'×</strong> faster, and Gemini 4 Hydrogen about <strong>'+fmt(r3,1)+'×</strong>. These are speeds only. On quality, Hydrogen and Sonnet score close (54 vs 55 on one index), and I still prefer Claude for professional work.';
+      }
+    })(t0);
+  }
+  $('#raceGo').addEventListener('click',start);
+  $$('#lenSeg button').forEach(function(b){b.addEventListener('click',function(){nWords=+b.getAttribute('data-w');$$('#lenSeg button').forEach(function(x){x.setAttribute('aria-pressed',x===b)});stop();build();$('#raceGo').textContent='Start'})});
+  $$('#spdSeg button').forEach(function(b){b.addEventListener('click',function(){mult=+b.getAttribute('data-m');$$('#spdSeg button').forEach(function(x){x.setAttribute('aria-pressed',x===b)})})});
+  build();
+})();
+
+/* ---------- 6 cost ---------- */
+(function(){
+  var macs=4;
+  function calc(){
+    var price=Math.max(0,+$('#macPrice').value||0),fx=+$('#fx').value||1.4,usd=+$('#plan').value;
+    var hw=macs*price*($('#hst').checked?1.13:1),monthly=usd*fx,yearly=monthly*12;
+    $('#hwTotal').textContent='CA$'+fmt(hw);
+    $('#subYear').textContent='CA$'+fmt(yearly);
+    var yrs=yearly>0?hw/yearly:0;
+    $('#yearsEq').textContent=fmt(yrs)+' years';
+    var w=hw>0?Math.max(0.5,yearly/hw*100):0;
+    $('#subSliver').style.width=Math.min(100,w)+'%';
+  }
+  $$('#macSeg button').forEach(function(b){b.addEventListener('click',function(){macs=+b.getAttribute('data-n');$$('#macSeg button').forEach(function(x){x.setAttribute('aria-pressed',x===b)});calc()})});
+  ['macPrice','fx','plan','hst'].forEach(function(id){$('#'+id).addEventListener('input',calc);$('#'+id).addEventListener('change',calc)});
+  calc();
+})();
+
+/* ---------- 7 ram ---------- */
+(function(){
+  var w=$('#wafer'),sq=[],i;
+  for(i=0;i<100;i++){var e=document.createElement('i');w.appendChild(e);sq.push(e)}
+  var S=$('#hbm');
+  function draw(){
+    var h=+S.value;$('#hbmV').textContent=h+'%';
+    sq.forEach(function(e,k){e.classList.toggle('h',k<h)});
+    $('#ddrGB').textContent=fmt(100-h);
+    $('#hbmGB').textContent=fmt(h/3,1);
+    $('#pmark').style.left=(h/80*100)+'%';
+  }
+  S.addEventListener('input',draw);draw();
+})();
+
+/* ---------- 8 agents ---------- */
+(function(){
+  var data=[
+    {pill:'',name:'The problem',txt:'Sales order SO-1042 is stuck with an error. You ask the AI assistant, “Why?”',link:0},
+    {pill:'p-mcp',name:'MCP',txt:'The assistant plugs into the order system through MCP, a standard connector between an AI and tools or data. It reads the order and finds that the delivery address has no postal code.',link:1,color:'var(--cloud)'},
+    {pill:'p-a2a',name:'A2A',txt:'The assistant asks a shipping agent, another AI, through A2A: “Can the truck still leave today?” The reply: “Yes, if the order is fixed by 3 pm.” A2A is how agents talk to each other.',link:2,color:'var(--teal)'},
+    {pill:'p-n8n',name:'n8n workflow',txt:'A fixed n8n workflow emails the planner and logs the issue. n8n is a visual recipe that links apps, and a recipe can include AI steps. This one is just rules.',link:3,color:'var(--gold)'}
+  ];
+  var cur=0,steps=$('#steps');
+  function draw(){
+    steps.innerHTML=data.map(function(d,i){
+      var lab=i===0?'Start':'Step '+i;
+      return '<button type="button" class="stepc'+(i===cur?' on':'')+'" data-i="'+i+'"><strong>'+(d.pill?'<span class="pill '+d.pill+'">'+d.name+'</span>':d.name)+' <span class="note">'+lab+'</span></strong>'+d.txt+'</button>';
+    }).join('');
+    ['L1','L2','L3'].forEach(function(id,k){
+      var on=data[cur].link===k+1,c=data[k+1].color;
+      var l=document.getElementById(id);l.setAttribute('class','link'+(on?' on':''));l.style.stroke=on?c:'';
+    });
+    [['T1',1],['T2',2],['T3',3]].forEach(function(t){document.getElementById(t[0]).style.fill=data[cur].link===t[1]?data[t[1]].color:''});
+    $('#stepNext').disabled=cur>=data.length-1;
+  }
+  steps.addEventListener('click',function(e){var b=e.target.closest('.stepc');if(b){cur=+b.getAttribute('data-i');draw()}});
+  $('#stepNext').addEventListener('click',function(){if(cur<data.length-1){cur++;draw()}});
+  $('#stepReset').addEventListener('click',function(){cur=0;draw()});
+  draw();
+})();
+
+/* ---------- 9 build ---------- */
+(function(){
+  var feats=['Pick a box size','See a picture of the loaded pallet','A short quiz with feedback'];
+  var fe=$('#feats');
+  function drawFeats(){
+    fe.innerHTML='';
+    feats.forEach(function(f,i){
+      var d=document.createElement('div');d.className='feat';
+      var inp=document.createElement('input');inp.type='text';inp.value=f;inp.setAttribute('aria-label','Feature '+(i+1));
+      inp.addEventListener('input',function(){feats[i]=inp.value;prompt()});
+      var rm=document.createElement('button');rm.type='button';rm.className='btn alt';rm.textContent='Remove';rm.setAttribute('aria-label','Remove feature '+(i+1));
+      rm.addEventListener('click',function(){feats.splice(i,1);drawFeats();prompt()});
+      d.appendChild(inp);if(feats.length>1)d.appendChild(rm);fe.appendChild(d);
+    });
+    $('#addFeat').disabled=feats.length>=5;
+  }
+  function val(id,fb){return ($(id).value||'').trim()||fb}
+  function prompt(){
+    var f=feats.filter(function(x){return x.trim()}).map(function(x){return '- '+x.trim()}).join('\n')||'- (add your features)';
+    $('#promptOut').textContent=
+      'Build me a web app called "'+val('#appName','My app')+'".\n\n'+
+      'Who it is for: '+val('#appWho','my audience')+'\n'+
+      'What it does: '+val('#appWhat','what it should do')+'\n\n'+
+      'Features:\n'+f+'\n\n'+
+      'Rules:\n'+
+      '- Put everything in one file named index.html (no frameworks, no sign-in, no server).\n'+
+      '- Make it work on a phone and a laptop, with big buttons and plain language.\n'+
+      '- Do not use any real company or personal data.\n\n'+
+      'When you finish, tell me in simple steps how to open it and test it.';
+  }
+  ['#appName','#appWho','#appWhat'].forEach(function(s){$(s).addEventListener('input',prompt)});
+  $('#addFeat').addEventListener('click',function(){if(feats.length<5){feats.push('');drawFeats();prompt();var all=$$('input',fe);all[all.length-1].focus()}});
+  $('#copyBtn').addEventListener('click',function(){
+    var t=$('#promptOut').textContent,msg=$('#copyMsg');
+    function ok(){msg.textContent='Copied. Now paste it into Claude.'}
+    function fallback(){var ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');ok()}catch(e){msg.textContent='Select the text and copy it by hand.'}document.body.removeChild(ta)}
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(ok,fallback)}else fallback();
+  });
+  var steps=[
+    ['Plan it','Write a mini-plan: who it is for, what it does, and three to five features. Use the form above.'],
+    ['Ask Claude','Paste the request and ask for one file named index.html.'],
+    ['Test and fix','Open the file, click everything, and tell Claude what to change.'],
+    ['Make a GitHub home','Create a free GitHub account, then a new public repository.'],
+    ['Upload and publish','Upload index.html. Then open Settings, then Pages, and choose your main branch and the root folder.'],
+    ['Share the link','Open the Pages link, check it works on your phone, then share it.']
+  ];
+  var box=$('#checks');
+  box.innerHTML=steps.map(function(s,i){return '<div class="check"><input type="checkbox" id="ck'+i+'"><label for="ck'+i+'"><strong>'+(i+1)+'. '+s[0]+'</strong>'+s[1]+'</label></div>'}).join('');
+  function prog(){var n=$$('input:checked',box).length;$('#prog').style.width=(n/6*100)+'%';$('#progTxt').textContent=n+' of 6 done'}
+  box.addEventListener('change',prog);
+  drawFeats();prompt();
+})();
+
+/* ---------- 10 sources ---------- */
+(function(){
+  var R=[
+    ['alj','Al Jazeera. (2026, November 19). <i>Anthropic starts trading in the US after blockbuster IPO</i>.','https://www.aljazeera.com/economy/2026/11/19/anthropic-starts-trading-in-the-us-after-blockbuster-ipo'],
+    ['anthropic','Anthropic. (n.d.-a). <i>Pricing</i>. Claude.','https://claude.com/pricing'],
+    ['anthropic2','Anthropic. (n.d.-b). <i>Connectors and skills</i>. Claude Docs.','https://claude.com/docs/office-agents/connectors-and-skills'],
+    ['anthropic3','Anthropic. (n.d.-c). <i>Upload files to Claude</i>. Claude Help Center.','https://support.claude.com/en/articles/8241126-upload-files-to-claude'],
+    ['aa1','Artificial Analysis. (2026a). <i>Claude Sonnet 5.5 vs Claude Opus 5.5</i>.','https://artificialanalysis.ai/models/comparisons/claude-opus-5-5-vs-claude-sonnet-5-5'],
+    ['aa3','Artificial Analysis. (2026c). <i>Qwen3.5 9B (Reasoning): Intelligence, performance and price analysis</i>.','https://artificialanalysis.ai/models/qwen3-5-9b'],
+    ['aa4','Artificial Analysis. (2026d). <i>Gemini 4 Hydrogen: Release intelligence, performance and price</i>.','https://artificialanalysis.ai/models/releases/gemini-4-hydrogen'],
+    ['axios','Axios. (2026, August 17). <i>Exclusive: Google-backed agentic A2A protocol gets a new home</i>.','https://axios.com/2026/08/17/a2a-agentic-ai-foundation-open-ai-standards'],
+    ['pew','Chapekis, A., Bestvater, S., Remy, E., &amp; Rivero, G. (2024, May 17). <i>When online content disappears</i>. Pew Research Center.','https://www.pewresearch.org/data-labs/2024/05/17/when-online-content-disappears/'],
+    ['ee','EE Times Asia. (n.d.). <i>Chip industry facing the great memory pivot</i>.','https://www.eetasia.com/chip-industry-facing-the-great-memory-pivot/'],
+    ['mark','Fourmanovskis, M. (2026). <i>Personal speed test of Qwen 3.5 9B (4-bit, via Unsloth) on a Lenovo Slim 7 14ILL10 with 32 GB RAM</i> [Unpublished measurement, about 13 tokens per second, December 2026].',''],
+    ['gh','GitHub Docs. (n.d.). <i>Creating a GitHub Pages site</i>.','https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site'],
+    ['hpc','HPCwire. (2026, January 15). <i>How the memory shortage is impacting AI and HPC projects</i>.','https://www.hpcwire.com/2026/01/15/how-the-memory-shortage-is-impacting-ai-and-hpc-projects/'],
+    ['ibm','IBM. (n.d.). <i>What is A2A protocol (Agent2Agent)?</i>','https://www.ibm.com/think/topics/agent2agent-protocol'],
+    ['jadhav','Jadhav, A. (2026, January 28). <i>How agentic AI can strain modern memory hierarchies</i>. The Register.','https://www.theregister.com/2026/01/28/how_agentic_ai_strains_modern_memory_heirarchies'],
+    ['cjr','Jaźwińska, K., &amp; Chandrasekar, A. (2025, March 6). <i>AI search has a citation problem</i>. Columbia Journalism Review.','https://www.cjr.org/tow_center/we-compared-eight-ai-search-engines-theyre-all-bad-at-citing-news.php'],
+    ['kingy','Kingy AI. (2026). <i>ChatGPT, Claude and Gemini prices in Canada</i>.','https://kingy.ai/blog/chatgpt-claude-gemini-prices-canada/'],
+    ['lamanna','Lamanna, C. (2025, September 24). <i>Expanding model choice in Microsoft 365 Copilot</i>. Microsoft 365 Blog.','https://microsoft.com/en-us/microsoft-365/blog/2025/09/24/expanding-model-choice-in-microsoft-365-copilot/'],
+    ['lds','Let’s Data Science. (2026). <i>Gemini 4 Hydrogen scores 54 on Artificial Analysis Intelligence Index</i>.','https://letsdatascience.com/news/gemini-4-hydrogen-scores-54-on-artificial-analysis-intellige-5ebfa08d'],
+    ['llm','llmrun. (n.d.). <i>Qwen3.5 9B: Hardware requirements and GPU compatibility</i>.','https://llmrun.dev/model/qwen-qwen3-5-9b?hw=g.rtx-4060-laptop'],
+    ['mind','MindStudio. (n.d.). <i>Kimi K3 on 4 Mac Studios vs Abacus AI Supercomputer: App-build test</i>. (Summarizes a video test; the original video’s title, channel and date were not found.)','https://www.mindstudio.ai/blog/kimi-k3-vs-abacus-supercomputer-local-ai'],
+    ['mobile','MobileSyrup. (2026, October 29). <i>Fully spec’d Mac Studio in Canada</i>.','https://mobilesyrup.com/2026/10/29/fully-specd-mac-studio-canada'],
+    ['n8n','n8n. (2026). <i>AI maturity: Where enterprises stand today</i>.','https://blog.n8n.io/ai-maturity-where-enterprises-stand-today/'],
+    ['openai','OpenAI. (n.d.). <i>What are tokens and how to count them?</i>','https://help-lb.openai.com/en/articles/4936856-what-are-tokens-and-how-to-count-them'],
+    ['qiang','Qiang, S., Chen, R., Wu, Y., Gu, J., Hua, Z., Xia, Y., Zang, B., &amp; Chen, H. (2026). <i>MosaicKV: Serving long-context LLM with dynamic two-D KV cache compression</i> (arXiv:2607.00760). arXiv. (128 GB for eight 128,000-token requests on Llama 3.1 8B, so about 16 GB each.)','https://arxiv.org/abs/2607.00760'],
+    ['sap','SAP. (2026). <i>SAP Sapphire 2026 innovation news guide</i>.','https://www.sap.com/topics/events/sapphire/innovation-news-guide-2026'],
+    ['tom','Tom’s Hardware. (n.d.). <i>HBM is eating your RAM</i>.','https://www.tomshardware.com/pc-components/ram/hbm-is-eating-your-ram'],
+    ['unsloth','Unsloth. (n.d.). <i>Qwen3.5: How to run locally</i>.','https://unsloth.ai/docs/models/qwen3.5'],
+    ['wcc','Wccftech. (2026, April 23). <i>RAM shortage 2026 explained</i>.','https://wccftech.com/roundup/memory-crisis/']
+  ];
+  $('#srcList').innerHTML=R.map(function(r){
+    var link=r[2]?' Retrieved December 14, 2026, from <a href="'+r[2]+'" target="_blank" rel="noopener">'+r[2]+'</a> <a class="arch" href="https://web.archive.org/web/*/'+r[2]+'" target="_blank" rel="noopener">archive</a>':' Measured by the author.';
+    return '<li id="s-'+r[0]+'">'+r[1]+link+'</li>';
+  }).join('');
+})();
+
+})();
+</script>
+</body>
+</html>
